@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Wallet Connect</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e1e2f, #252540);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            margin-bottom: 20px;
+            font-size: 24px;
+            color: #ffae00;
+        }
+        #connectWallet {
+            background: #ffae00;
+            color: black;
+            font-size: 16px;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            font-weight: bold;
+            max-width: 300px;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        #connectWallet:hover {
+            background: #ffc94d;
+        }
+    </style>
+</head>
+<body>
+    <h1>Connect Your Wallet</h1>
+    <button id="connectWallet">Connect Wallet</button>
+
+    <!-- Web3Modal & WalletConnect -->
+    <script src="https://unpkg.com/web3modal"></script>
+    <script src="https://unpkg.com/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <script src="https://unpkg.com/@walletconnect/web3-provider@1.8.0/dist/umd/index.min.js"></script>
+
+    <script>
+        let web3Modal;
+        let provider;
+        let signer;
+
+        function init() {
+            const providerOptions = {
+                walletconnect: {
+                    package: window.WalletConnectProvider.default,
+                    options: {
+                        infuraId: "YOUR_INFURA_PROJECT_ID" // Get one free from infura.io
+                    }
+                }
+            };
+
+            web3Modal = new Web3Modal({
+                cacheProvider: true,
+                providerOptions
+            });
+
+            // If wallet was previously connected, auto-connect
+            if (web3Modal.cachedProvider) {
+                connectWallet();
+            }
+        }
+
+        async function connectWallet() {
+            try {
+                provider = await web3Modal.connect();
+                const ethersProvider = new ethers.providers.Web3Provider(provider);
+                signer = ethersProvider.getSigner();
+                const address = await signer.getAddress();
+                document.getElementById("connectWallet").textContent = shortenAddress(address);
+            } catch (err) {
+                console.error("Connection error:", err);
+            }
+        }
+
+        function shortenAddress(addr) {
+            return addr.slice(0, 6) + "..." + addr.slice(-4);
+        }
+
+        document.getElementById("connectWallet").addEventListener("click", connectWallet);
+
+        window.addEventListener("load", init);
+    </script>
+</body>
+</html>
